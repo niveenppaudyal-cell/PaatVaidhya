@@ -1,4 +1,4 @@
-# 🌿 Bipsa Doctor (बिरुवा डाक्टर)
+# 🌿 Biruwa Doctor (बिरुवा डाक्टर)
 
 A plant disease detection app for Nepali farmers. Take or upload a photo of a leaf, and the app tells you the most probable disease in Nepali, with symptoms and what to do next.
 
