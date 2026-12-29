@@ -1,36 +1,32 @@
 @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;800&display=swap');
 
-:root { --deep:#0F3B2A; --leaf:#1F6B45; --mint:#BFE3B4; --marigold:#E39B2D; --ink:#14281F; --card:#FFFFFF; --line:#D8E5D6; }
+:root { --leaf:#5FD08A; --mint:#BFE9C4; --marigold:#F0AE45; --ink:#EAF4EC; --card:#14251D; --line:#264334; }
 
-.stApp, .stApp p, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp button { font-family:'Mukta', sans-serif; }
-header[data-testid="stHeader"] { background:transparent; }
-.block-container { max-width:44rem; padding:3.5rem 1.1rem 3rem; }
+.stApp, .stApp p, .stApp li, .stApp button { font-family:'Mukta', sans-serif; }
+.stApp { background:radial-gradient(circle at 50% -10%, #17442F 0%, #0B1611 45%); color:var(--ink); }
+header[data-testid="stHeader"] { display:none; }
+.block-container { max-width:44rem; padding:1.5rem 1.1rem 3rem; }
 
-.hero { position:relative; overflow:hidden; background:var(--deep); border-radius:28px; padding:2rem 1.75rem 1.75rem; margin-bottom:.75rem; }
+.hero { position:relative; overflow:hidden; background:linear-gradient(135deg, #16553A, #0F2E22); border:1px solid #2F6A4B; border-radius:28px; padding:2rem 1.75rem 1.75rem; margin-bottom:.75rem; box-shadow:0 20px 45px -25px #2FBF71; }
 .hero svg { position:absolute; right:-14px; top:-10px; width:130px; height:130px; }
 .hero .name { position:relative; color:#fff; font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:800; line-height:1.15; }
 .stApp .hero .latin { position:relative; color:var(--mint); font-size:1.15rem; font-weight:600; margin:0; }
 .stApp .hero .lead { position:relative; color:#E7F2E4; font-size:1.05rem; max-width:24rem; margin:1rem 0 0; }
 
-[data-testid="stFileUploaderDropzone"] { background:var(--card); border:2px dashed #9DBF9F; border-radius:20px; padding:1.5rem; }
+[data-testid="stFileUploaderDropzone"] { background:var(--card); border:2px dashed #3F7A5A; border-radius:20px; padding:1.5rem; }
+[data-testid="stFileUploaderDropzone"] button { border-radius:99px; }
+[data-testid="stButtonGroup"] button { min-height:2.9rem; padding:0 1.3rem; }
 [data-testid="stCameraInput"] > div { border-radius:20px; overflow:hidden; }
 [data-testid="stImage"] img { border-radius:20px; max-height:24rem; object-fit:cover; }
-[data-testid="stFileUploaderDropzone"] button { border-radius:999px; }
+
+.crops { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.5rem; }
+.crops b { background:#1C3A2B; color:var(--mint); border-radius:99px; padding:.2rem .85rem; font-weight:600; }
+.tips { display:grid; grid-template-columns:repeat(3, 1fr); gap:.6rem; margin-top:.75rem; }
+.tips div { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:.9rem .5rem; text-align:center; line-height:1.4; }
+.tips span { display:block; font-size:1.7rem; margin-bottom:.3rem; }
 
 .result { background:var(--card); border:1px solid var(--line); border-radius:24px; padding:1.4rem 1.5rem; margin-top:.5rem; }
 .result .kind { color:var(--leaf); font-weight:600; }
-.result .disease { font-size:1.75rem; font-weight:800; line-height:1.35; color:var(--ink); margin:.15rem 0 1rem; }
+.result .disease { font-size:1.75rem; font-weight:800; line-height:1.35; margin:.15rem 0 1rem; }
 .meter-row { display:flex; justify-content:space-between; font-weight:500; }
-.meter { height:10px; background:#E6EFE5; border-radius:99px; overflow:hidden; margin-top:.3rem; }
-.meter span { display:block; height:100%; background:var(--leaf); border-radius:99px; }
-.result.unsure .meter span { background:var(--marigold); }
-.notice { background:#FFF4DF; border:1px solid #F0CF92; border-radius:16px; padding:.9rem 1.1rem; color:#6B4608; }
-
-.section { font-size:1.25rem; font-weight:800; margin:1.25rem 0 .5rem; }
-.stApp .body { font-size:1.08rem; line-height:1.75; }
-.stApp ol.steps { list-style:none; counter-reset:s; padding:0; margin:0; }
-.stApp ol.steps li { counter-increment:s; display:flex; gap:.85rem; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; margin:0 0 .5rem; font-size:1.05rem; line-height:1.65; }
-.stApp ol.steps li::before { content:counter(s, devanagari); flex:none; width:1.9rem; height:1.9rem; border-radius:50%; background:var(--deep); color:#fff; display:grid; place-items:center; font-weight:600; }
-
-.other { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; border-bottom:1px solid var(--line); }
-.foot { margin-top:1.5rem; font-size:.95rem; color:#4C6155; border-top:1px solid var(--line); padding-top:1rem; }
+.meter { height:10px;

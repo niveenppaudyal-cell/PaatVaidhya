@@ -1,0 +1,12 @@
+mkdir .streamlit -Force
+@"
+[theme]
+base = "dark"
+primaryColor = "#5FD08A"
+backgroundColor = "#0B1611"
+secondaryBackgroundColor = "#14251D"
+textColor = "#EAF4EC"
+
+[client]
+toolbarMode = "minimal"
+"@ | Set-Content .streamlit\config.toml -Encoding ascii

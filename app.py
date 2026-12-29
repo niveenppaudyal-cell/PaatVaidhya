@@ -116,4 +116,13 @@ if photo:
             other = html.escape(KB.get(label, {}).get("name_ne", label))
             show(f'<div class="other"><span>{other}</span><span>{conf * 100:.0f}%</span></div>')
 
+if not photo:
+    show(
+        '<div class="crops">अहिले जाँच गर्न सकिने बाली: <b>🍅 गोलभेँडा</b><b>🥔 आलु</b></div>'
+        '<div class="tips">'
+        '<div><span>☀️</span>उज्यालोमा खिच्नुहोस्</div>'
+        '<div><span>🍃</span>एउटा मात्र पात राख्नुहोस्</div>'
+        '<div><span>🔍</span>नजिकबाट खिच्नुहोस्</div>'
+        '</div>'
+    )
 show('<div class="foot">⚠️ यो सहयोगी उपकरण हो। औषधि प्रयोग गर्नुअघि नजिकको कृषि सेवा केन्द्र वा प्राविधिकसँग सल्लाह लिनुहोस्।</div>')
