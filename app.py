@@ -1,10 +1,12 @@
+import html
 import io
 import json
 import os
+from pathlib import Path
 
 import numpy as np
 import streamlit as st
-import tensorflow as tf
+#import tensorflow as tf
 from PIL import Image
 
 IMG_SIZE = 224
@@ -19,6 +21,7 @@ with open("labels.json", encoding="utf-8") as f:
 
 @st.cache_resource
 def load_model():
+    import tensorflow as tf
     return tf.keras.models.load_model("plant_model.keras")
 
 
@@ -46,48 +49,71 @@ def gemini_nepali_explanation(label: str) -> str:
 
 
 # ---------------------------- UI ----------------------------
-st.set_page_config(page_title="बिरुवा डाक्टर", page_icon="🌿")
-st.title("🌿 बिरुवा डाक्टर")
-st.write("बिरुवाको पातको फोटो खिच्नुहोस् वा अपलोड गर्नुहोस्, रोग पहिचान गरौँ।")
+LEAF = (
+    '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    '<path d="M12 88C10 40 40 10 92 8C90 60 60 90 12 88Z" fill="#1F6B45"/>'
+    '<path d="M12 88L80 20M32 68L32 42M32 68L58 68M49 51L49 30M49 51L72 51M65 35L65 20M65 35L80 35" '
+    'stroke="#BFE3B4" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>'
+)
 
-tab_cam, tab_up = st.tabs(["📷 क्यामेरा", "🖼️ फोटो अपलोड"])
-with tab_cam:
-    cam = st.camera_input("पातको फोटो खिच्नुहोस्")
-with tab_up:
-    up = st.file_uploader("फोटो छान्नुहोस्", type=["jpg", "jpeg", "png"])
 
-photo = cam or up
+def show(markup: str):
+    st.markdown(markup, unsafe_allow_html=True)
+
+
+st.set_page_config(page_title="पात वैद्य · Paat Vaidhya", page_icon="🌿")
+show(f"<style>{Path('style.css').read_text(encoding='utf-8')}</style>")
+show(
+    f'<div class="hero">{LEAF}<div class="name">पात वैद्य</div>'
+    '<p class="latin">Paat Vaidhya</p>'
+    '<p class="lead">बिरुवाको पातको फोटो खिच्नुहोस् वा अपलोड गर्नुहोस्, रोग पहिचान गरौँ।</p></div>'
+)
+
+UPLOAD, CAMERA = "🖼️ फोटो अपलोड", "📷 क्यामेरा"
+source = st.segmented_control(
+    "फोटो कसरी दिने?", [UPLOAD, CAMERA], default=UPLOAD, label_visibility="collapsed"
+)
+# Only one input is shown, so an old camera shot never overrides a new upload.
+if source == CAMERA:
+    photo = st.camera_input("पातको फोटो खिच्नुहोस्")
+else:
+    photo = st.file_uploader("फोटो छान्नुहोस्", type=["jpg", "jpeg", "png"])
 
 if photo:
     image_bytes = photo.getvalue()
-    st.image(image_bytes, caption="तपाईंको फोटो", use_container_width=True)
+    st.image(image_bytes, width="stretch")
 
     with st.spinner("जाँच गर्दैछु..."):
         results = predict(image_bytes)
 
     top_label, top_conf = results[0]
-
-    if top_conf < CONFIDENCE_MIN:
-        st.warning("म पक्का हुन सकिनँ। कृपया एउटै पातको नजिकबाट, राम्रो उज्यालोमा फेरि फोटो खिच्नुहोस्।")
-
+    unsure = top_conf < CONFIDENCE_MIN
     info = KB.get(top_label)
+
+    if unsure:
+        show('<div class="notice">म पक्का हुन सकिनँ। कृपया एउटै पातको नजिकबाट, राम्रो उज्यालोमा फेरि फोटो खिच्नुहोस्।</div>')
+
+    kind = "बिरुवाको अवस्था" if top_label.endswith("healthy") else "सम्भावित रोग"
+    name = html.escape(info["name_ne"] if info else top_label)
+    pct = f"{top_conf * 100:.0f}%"
+    show(
+        f'<div class="result{" unsure" if unsure else ""}"><div class="kind">{kind}</div>'
+        f'<div class="disease">{name}</div>'
+        f'<div class="meter-row"><span>विश्वसनीयता</span><span>{pct}</span></div>'
+        f'<div class="meter"><span style="width:{pct}"></span></div></div>'
+    )
+
     if info:
-        st.subheader(f"सम्भावित रोग: {info['name_ne']}")
-        st.progress(top_conf, text=f"विश्वसनीयता: {top_conf * 100:.0f}%")
-        st.markdown("**लक्षण**")
-        st.write(info["symptoms_ne"])
-        st.markdown("**के गर्ने?**")
-        for step in info["actions_ne"]:
-            st.write(f"• {step}")
+        show(f'<div class="section">लक्षण</div><p class="body">{html.escape(info["symptoms_ne"])}</p>')
+        steps = "".join(f"<li>{html.escape(a)}</li>" for a in info["actions_ne"])
+        show(f'<div class="section">के गर्ने?</div><ol class="steps">{steps}</ol>')
     else:
-        st.subheader(f"सम्भावित रोग: {top_label}")
-        st.progress(top_conf, text=f"विश्वसनीयता: {top_conf * 100:.0f}%")
         st.info("यो जानकारी AI ले बनाएको हो।")
         st.write(gemini_nepali_explanation(top_label))
 
     with st.expander("अन्य सम्भावनाहरू"):
         for label, conf in results[1:]:
-            name = KB.get(label, {}).get("name_ne", label)
-            st.write(f"{name} — {conf * 100:.0f}%")
+            other = html.escape(KB.get(label, {}).get("name_ne", label))
+            show(f'<div class="other"><span>{other}</span><span>{conf * 100:.0f}%</span></div>')
 
-    st.caption("⚠️ यो सहयोगी उपकरण हो। औषधि प्रयोग गर्नुअघि नजिकको कृषि सेवा केन्द्र वा प्राविधिकसँग सल्लाह लिनुहोस्।")
+show('<div class="foot">⚠️ यो सहयोगी उपकरण हो। औषधि प्रयोग गर्नुअघि नजिकको कृषि सेवा केन्द्र वा प्राविधिकसँग सल्लाह लिनुहोस्।</div>')

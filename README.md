@@ -1,4 +1,4 @@
-# 🌿 Biruwa Doctor (बिरुवा डाक्टर)
+# 🌿 Paat Vaidhya (पात वैद्य)
 
 A plant disease detection app for Nepali farmers. Take or upload a photo of a leaf, and the app tells you the most probable disease in Nepali, with symptoms and what to do next.
 
@@ -21,6 +21,7 @@ Tomato, Potato, Corn (maize). You can change this in `train_colab.py` (the `CROP
 |------|---------|
 | `train_colab.py` | Training code, run in Google Colab |
 | `app.py` | Streamlit web app |
+| `style.css`, `.streamlit/config.toml` | Look and theme |
 | `diseases_ne.json` | Nepali disease info (symptoms and actions) |
 | `plant_model.keras` | Trained model (created in Colab) |
 | `labels.json` | Class names (created in Colab) |
